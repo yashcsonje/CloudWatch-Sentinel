@@ -428,6 +428,3 @@ Raw logs → classified events → correlated incidents → durable state
         → recovery evaluation → deduplicated SNS notifications → dashboard
 ```
 
-GitHub: https://github.com/yashcsonje
-
-Repository: https://github.com/yashcsonje/cloudwatch-sentinel
