@@ -251,11 +251,15 @@ Deploy:
 sam deploy --no-confirm-changeset --no-fail-on-empty-changeset
 ```
 
-### Deploy from GitHub Actions with OIDC
+### GitHub Actions OIDC deployment
 
-The repository includes `.github/workflows/deploy.yml`, which uses GitHub's
-OpenID Connect (OIDC) authentication to deploy to AWS without storing AWS
-access keys in GitHub.
+GitHub OIDC is implemented and used by `.github/workflows/deploy.yml`. The
+workflow authenticates to AWS with a short-lived OIDC token and an IAM role,
+so long-lived AWS access keys are not stored in GitHub.
+
+The workflow is ready to run after the AWS and GitHub configuration below is
+completed. Its deployment trigger is manual: **Actions → Deploy CloudWatch
+Sentinel → Run workflow**.
 
 Create an IAM OIDC provider for `https://token.actions.githubusercontent.com`
 in AWS, then create an IAM role with a trust policy like this. Replace
@@ -298,6 +302,10 @@ stack. In the GitHub repository, add these **Actions variables** under
 Then run **Actions → Deploy CloudWatch Sentinel → Run workflow**. The workflow
 has `id-token: write` permission and exchanges the short-lived GitHub token for
 temporary AWS credentials through the IAM role.
+
+This project does not claim an end-to-end OIDC deployment until the IAM role,
+trust policy, AWS permissions, and GitHub variables have been configured for
+the target account and repository.
 
 After deployment, confirm the stack:
 
