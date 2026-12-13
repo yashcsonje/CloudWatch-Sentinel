@@ -38,30 +38,36 @@ CloudWatch Sentinel adds an incident-intelligence layer after CloudWatch Logs:
 ## Architecture
 
 ```mermaid
-flowchart TD
-    A["Application JSON logs"] --> B["CloudWatch Logs"]
-    B --> C["Subscription filter"]
-    C --> D["Incident Processor Lambda"]
+flowchart TB
+    subgraph INGESTION["Incident ingestion and correlation"]
+        A["Application JSON logs"] --> B["CloudWatch Logs"]
+        B -->|"subscription filter"| C["Incident Processor Lambda"]
+        C --> D["Classifier"]
+        D --> E["Fingerprint and correlation"]
+        E -->|"writes incident"| F[("DynamoDB: Incident Table")]
+        C -->|"writes processed event"| G[("DynamoDB: Processed Events")]
+        C -->|"writes notification"| H[("DynamoDB: Notification Outbox")]
+    end
 
-    D --> E["Classifier: category, severity, root-cause hint"]
-    E --> F["Fingerprint and correlation"]
+    subgraph SCHEDULED["Scheduled recovery and notification"]
+        I["EventBridge schedules\nevery 5 minutes"]
+        J["Recovery Evaluator Lambda"]
+        K["Notification Dispatcher Lambda"]
+        L["Amazon SNS Topic"]
+        M["Confirmed email subscribers"]
 
-    F --> G[("DynamoDB: Incident Table")]
-    D --> H[("DynamoDB: Processed Events Table")]
-    D --> I[("DynamoDB: Notification Outbox")]
+        I -->|"scheduled trigger"| J
+        I -->|"scheduled trigger"| K
+        K -->|"reads pending notifications"| H
+        K --> L --> M
+    end
 
-    I --> J["Notification Dispatcher Lambda"]
-    J --> K["Amazon SNS Topic"]
-    K --> L["Confirmed email subscribers"]
+    J -->|"reads logs"| B
+    J -->|"updates incidents"| F
+    J -->|"writes recovery notification"| H
 
-    M["EventBridge schedules: every 5 minutes"] --> N["Recovery Evaluator Lambda"]
-    M --> J
-    N --> B
-    N --> G
-    N --> I
-
-    G --> O["Streamlit Dashboard"]
-    I -. "notification status" .-> O
+    F -->|"reads incidents"| N["Streamlit Dashboard"]
+    H -->|"reads notification status"| N
 ```
 
 ## Fingerprinting and noise reduction
