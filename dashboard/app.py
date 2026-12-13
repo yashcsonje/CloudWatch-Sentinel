@@ -12,7 +12,6 @@ from uuid import uuid4
 
 import streamlit as st
 
-
 ROOT = Path(__file__).resolve().parents[1]
 RICH_DATA_PATH = ROOT / "data" / "dashboard_incidents.json"
 STATE_DATA_PATH = ROOT / "data" / "incidents.json"
