@@ -38,36 +38,33 @@ CloudWatch Sentinel adds an incident-intelligence layer after CloudWatch Logs:
 ## Architecture
 
 ```mermaid
-flowchart TB
-    subgraph INGESTION["Incident ingestion and correlation"]
-        A["Application JSON<br/>logs"] --> B["CloudWatch Logs"]
+flowchart LR
+    subgraph PRIMARY["Primary incident flow"]
+        A["Application JSON<br/>logs"] --> B["CloudWatch<br/>Logs"]
         B -->|"subscription filter"| C["Incident Processor<br/>Lambda"]
-        C --> D["Classifier"]
-        D --> E["Fingerprint and<br/>correlation"]
-        E -->|"writes incident"| F[("DynamoDB:<br/>Incident Table")]
-        C -->|"writes processed event"| G[("DynamoDB:<br/>Processed Events")]
-        C -->|"writes notification"| H[("DynamoDB:<br/>Notification Outbox")]
+        C --> D["Classify and<br/>correlate"]
+        D -->|"writes incident"| E[("Incident<br/>Table")]
+        C -->|"writes event"| F[("Processed<br/>Events")]
+        C -->|"writes notification"| G[("Notification<br/>Outbox")]
     end
 
-    subgraph SCHEDULED["Scheduled recovery and notification"]
-        I["EventBridge schedules<br/>every 5 minutes"]
-        J["Recovery Evaluator<br/>Lambda"]
-        K["Notification Dispatcher<br/>Lambda"]
-        L["Amazon SNS Topic"]
-        M["Confirmed email subscribers"]
+    G -->|"reads pending items"| H["Notification<br/>Dispatcher Lambda"]
+    H --> I["Amazon SNS<br/>Topic"]
+    I --> J["Confirmed<br/>email"]
 
-        I -->|"scheduled trigger"| J
-        I -->|"scheduled trigger"| K
-        K -->|"reads pending notifications"| H
-        K --> L --> M
+    subgraph SCHEDULED["Scheduled tasks"]
+        K["EventBridge<br/>every 5 minutes"]
+        L["Recovery Evaluator<br/>Lambda"]
+        K -->|"scheduled trigger"| L
+        K -->|"scheduled trigger"| H
     end
 
-    J -->|"reads logs"| B
-    J -->|"updates incidents"| F
-    J -->|"writes recovery notification"| H
+    L -->|"reads logs"| B
+    L -->|"updates incidents"| E
+    L -->|"writes recovery item"| G
 
-    F -->|"reads incidents"| N["Streamlit Dashboard"]
-    H -->|"reads notification status"| N
+    E -->|"reads incidents"| M["Streamlit<br/>Dashboard"]
+    G -->|"reads status"| M
 ```
 
 ## Fingerprinting and noise reduction
