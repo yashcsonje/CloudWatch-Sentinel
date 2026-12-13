@@ -54,7 +54,8 @@ flowchart TD
     J --> K["Amazon SNS Topic"]
     K --> L["Confirmed email subscribers"]
 
-    M["EventBridge: every 5 minutes"] --> N["Recovery Evaluator Lambda"]
+    M["EventBridge schedules: every 5 minutes"] --> N["Recovery Evaluator Lambda"]
+    M --> J
     N --> B
     N --> G
     N --> I
@@ -160,6 +161,9 @@ To control cost:
 - Amazon DynamoDB
 - Amazon SNS
 - Amazon EventBridge
+- AWS IAM
+- GitHub Actions
+- GitHub OIDC for keyless AWS deployment authentication
 - Boto3
 - Streamlit
 - pytest and moto
@@ -423,7 +427,7 @@ Raw logs → classified events → correlated incidents → durable state
 
 ## Author
 
-**Tejashri**
+**Yash Sonje**
 
 GitHub: https://github.com/yashcsonje
 
