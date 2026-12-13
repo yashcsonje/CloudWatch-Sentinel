@@ -251,6 +251,54 @@ Deploy:
 sam deploy --no-confirm-changeset --no-fail-on-empty-changeset
 ```
 
+### Deploy from GitHub Actions with OIDC
+
+The repository includes `.github/workflows/deploy.yml`, which uses GitHub's
+OpenID Connect (OIDC) authentication to deploy to AWS without storing AWS
+access keys in GitHub.
+
+Create an IAM OIDC provider for `https://token.actions.githubusercontent.com`
+in AWS, then create an IAM role with a trust policy like this. Replace
+`ACCOUNT_ID` with your AWS account ID and adjust the repository or branch if
+needed:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::ACCOUNT_ID:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+        },
+        "StringLike": {
+          "token.actions.githubusercontent.com:sub": "repo:yashcsonje/cloudwatch-sentinel:ref:refs/heads/main"
+        }
+      }
+    }
+  ]
+}
+```
+
+Give that role only the AWS permissions required to build and deploy this SAM
+stack. In the GitHub repository, add these **Actions variables** under
+**Settings → Secrets and variables → Actions → Variables**:
+
+| Variable | Value |
+| --- | --- |
+| `AWS_ROLE_ARN` | ARN of the IAM deployment role |
+| `AWS_REGION` | AWS region, for example `ap-south-1` |
+| `SAM_STACK_NAME` | `cloudwatch-sentinel` |
+
+Then run **Actions → Deploy CloudWatch Sentinel → Run workflow**. The workflow
+has `id-token: write` permission and exchanges the short-lived GitHub token for
+temporary AWS credentials through the IAM role.
+
 After deployment, confirm the stack:
 
 ```powershell
