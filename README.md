@@ -40,19 +40,19 @@ CloudWatch Sentinel adds an incident-intelligence layer after CloudWatch Logs:
 ```mermaid
 flowchart TB
     subgraph INGESTION["Incident ingestion and correlation"]
-        A["Application JSON logs"] --> B["CloudWatch Logs"]
-        B -->|"subscription filter"| C["Incident Processor Lambda"]
+        A["Application JSON<br/>logs"] --> B["CloudWatch Logs"]
+        B -->|"subscription filter"| C["Incident Processor<br/>Lambda"]
         C --> D["Classifier"]
-        D --> E["Fingerprint and correlation"]
-        E -->|"writes incident"| F[("DynamoDB: Incident Table")]
-        C -->|"writes processed event"| G[("DynamoDB: Processed Events")]
-        C -->|"writes notification"| H[("DynamoDB: Notification Outbox")]
+        D --> E["Fingerprint and<br/>correlation"]
+        E -->|"writes incident"| F[("DynamoDB:<br/>Incident Table")]
+        C -->|"writes processed event"| G[("DynamoDB:<br/>Processed Events")]
+        C -->|"writes notification"| H[("DynamoDB:<br/>Notification Outbox")]
     end
 
     subgraph SCHEDULED["Scheduled recovery and notification"]
-        I["EventBridge schedules\nevery 5 minutes"]
-        J["Recovery Evaluator Lambda"]
-        K["Notification Dispatcher Lambda"]
+        I["EventBridge schedules<br/>every 5 minutes"]
+        J["Recovery Evaluator<br/>Lambda"]
+        K["Notification Dispatcher<br/>Lambda"]
         L["Amazon SNS Topic"]
         M["Confirmed email subscribers"]
 
